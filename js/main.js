@@ -67,12 +67,6 @@ function renderTask(task) {
   taskList.append(li);
 }
 
-renderTask({ id: 1, text: "Read chapter 4", priority: "high" });
-renderTask({ id: 2, text: "Practice flashcards", priority: "medium" });
-
-
-
-
 // B5
 function updateSummary() {
   const tasks = taskList.querySelectorAll("li");
@@ -81,6 +75,99 @@ function updateSummary() {
 }
 
 updateSummary();
+
+
+
+
+//  ---------------- Part C ------------------------
+
+// C1
+const charCount = document.getElementById("char-count");
+
+taskInput.addEventListener("input", () => {
+  charCount.textContent = `${taskInput.value.length} / 40`;
+  charCount.classList.toggle("over", taskInput.value.length > 40);
+});
+
+
+
+
+// C2
+taskForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const text = taskInput.value.trim();
+
+  if (text.length === 0) {
+    errorMessage.textContent = "Please enter a task.";
+    errorMessage.hidden = false;
+    return;
+  }
+
+  if (taskInput.value.length > 40) {
+    errorMessage.textContent = "Task must be 40 characters or fewer.";
+    errorMessage.hidden = false;
+    return;
+  }
+
+  errorMessage.textContent = "";
+  errorMessage.hidden = true;
+
+
+
+  // C3
+  const task = {
+    id: nextTaskId,
+    text,
+    priority: priority.value,
+  };
+  nextTaskId += 1;
+
+  renderTask(task);
+  updateSummary();
+  taskForm.reset();
+  charCount.textContent = "0 / 40";
+  charCount.classList.remove("over");
+});
+
+let nextTaskId = 3;
+taskList.replaceChildren();
+updateSummary();
+
+
+
+
+// C4
+taskList.addEventListener("click", (event) => {
+  if (event.target.matches('input[type="checkbox"]')) {
+    const task = event.target.closest(".task");
+    task.classList.toggle("done", event.target.checked);
+    updateSummary();
+  }
+
+  if (event.target.matches(".btn-delete")) {
+    const task = event.target.closest(".task");
+    task.remove();
+    updateSummary();
+  }
+});
+
+
+
+
+// C5
+modeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    modeButtons.forEach((modeButton) => {
+      modeButton.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    const minutes = Number(button.dataset.minutes);
+    timeDisplay.textContent = `${String(minutes).padStart(2, "0")}:00`;
+  });
+});
+
 
 
 
