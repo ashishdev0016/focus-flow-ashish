@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusFlow</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="title">FocusFlow</h1>
+    <p id="today"></p>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="timer-panel">
+      <h2>Focus timer</h2>
+      <div class="modes">
+        <button type="button" class="mode active" data-minutes="25">Focus 25</button>
+        <button type="button" class="mode" data-minutes="5">Break 5</button>
+        <button type="button" class="mode" data-minutes="1">Test 1</button>
+      </div>
+      <p id="time" class="time">25:00</p>
+      <div class="controls">
+        <button type="button" id="start">Start</button>
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p id="status" class="hint">Ready</p>
+    </section>
+
+    <section class="panel">
+      <h2>Tasks</h2>
+      <form id="task-form">
+        <label for="task-input">New task</label>
+        <input id="task-input" name="task" type="text">
+        <p id="char-count" class="hint">0 / 40</p>
+
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+
+        <p id="error" class="error" hidden></p>
+        <button type="submit" id="add-btn">Add task</button>
+      </form>
+
+      <p id="summary" class="hint">0 of 0 done</p>
+      <ul id="task-list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden>
+    <span id="toast-text"></span>
+    <button type="button" id="undo">Undo</button>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
