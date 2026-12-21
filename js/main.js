@@ -1,3 +1,7 @@
+// D3
+import { formatTime, minutesToSeconds } from "./utils/time.js";
+import renderTask, { updateSummary } from "./tasks.js";
+
 // ------------ Part B --------------
 
 // B1
@@ -42,38 +46,7 @@ today.textContent = new Date().toLocaleDateString("en-GB", {
 
 
 
-// B4
-function renderTask(task) {
-  const li = document.createElement("li");
-  li.classList.add("task");
-  li.dataset.id = task.id;
-
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-
-  const text = document.createElement("span");
-  text.textContent = task.text;
-
-  const badge = document.createElement("span");
-  badge.classList.add("badge", `badge-${task.priority}`);
-  badge.textContent = task.priority;
-
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.classList.add("btn-delete");
-  deleteButton.textContent = "Delete";
-
-  li.append(checkbox, text, badge, deleteButton);
-  taskList.append(li);
-}
-
 // B5
-function updateSummary() {
-  const tasks = taskList.querySelectorAll("li");
-  const completedTasks = taskList.querySelectorAll("li.done");
-  summary.textContent = `${completedTasks.length} of ${tasks.length} done`;
-}
-
 updateSummary();
 
 
@@ -164,7 +137,7 @@ modeButtons.forEach((button) => {
 
     button.classList.add("active");
     const minutes = Number(button.dataset.minutes);
-    timeDisplay.textContent = `${String(minutes).padStart(2, "0")}:00`;
+    timeDisplay.textContent = formatTime(minutesToSeconds(minutes));
   });
 });
 
