@@ -30,7 +30,7 @@ export default function renderTask(task) {
 export function updateSummary() {
   const taskList = document.getElementById("task-list");
   const summary = document.getElementById("summary");
-  const tasks = taskList.querySelectorAll("li");
-  const completedTasks = taskList.querySelectorAll("li.done");
+  const tasks = taskList.querySelectorAll("li:not([hidden])");
+  const completedTasks = taskList.querySelectorAll("li.done:not([hidden])");
   summary.textContent = `${completedTasks.length} of ${tasks.length} done`;
 }

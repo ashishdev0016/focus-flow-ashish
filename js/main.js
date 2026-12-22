@@ -117,12 +117,6 @@ taskList.addEventListener("click", (event) => {
     task.classList.toggle("done", event.target.checked);
     updateSummary();
   }
-
-  if (event.target.matches(".btn-delete")) {
-    const task = event.target.closest(".task");
-    task.remove();
-    updateSummary();
-  }
 });
 
 
@@ -137,10 +131,143 @@ modeButtons.forEach((button) => {
 
     button.classList.add("active");
     const minutes = Number(button.dataset.minutes);
-    timeDisplay.textContent = formatTime(minutesToSeconds(minutes));
+    selectedMinutes = minutes;
+    stopTimer();
+    timeLeft = minutesToSeconds(selectedMinutes);
+    timeDisplay.textContent = formatTime(timeLeft);
+    statusLine.textContent = "Ready";
+    timerPanel.classList.remove("running", "finished");
   });
 });
 
 
 
+// E1
+let selectedMinutes = 25;
+let timeLeft = minutesToSeconds(selectedMinutes);
+let timerIntervalId = null;
+const toastText = document.getElementById("toast-text");
+let undoTimeoutId = null;
+let deletedTask = null;
+
+function stopTimer() {
+  if (timerIntervalId !== null) {
+    clearInterval(timerIntervalId);
+    timerIntervalId = null;
+  }
+}
+
+start.addEventListener("click", () => {
+  if (timerIntervalId !== null) {
+    return;
+  }
+
+  if (timeLeft === 0) {
+    timeLeft = minutesToSeconds(selectedMinutes);
+  }
+
+  timerPanel.classList.remove("finished");
+  timerPanel.classList.add("running");
+  statusLine.textContent = "Focusing…";
+
+  timerIntervalId = setInterval(() => {
+    timeLeft -= 1;
+
+    // E3
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      timeDisplay.textContent = formatTime(timeLeft);
+      stopTimer();
+      statusLine.textContent = "Time's up! Take a break.";
+      timerPanel.classList.remove("running");
+      timerPanel.classList.add("finished");
+      return;
+    }
+
+    timeDisplay.textContent = formatTime(timeLeft);
+  }, 1000);
+});
+
+
+
+
+
+// E2
+pause.addEventListener("click", () => {
+  stopTimer();
+  timerPanel.classList.remove("running");
+  if (timeLeft > 0) {
+    statusLine.textContent = "Paused";
+  }
+});
+
+reset.addEventListener("click", () => {
+  stopTimer();
+  timeLeft = minutesToSeconds(selectedMinutes);
+  timeDisplay.textContent = formatTime(timeLeft);
+  statusLine.textContent = "Ready";
+  timerPanel.classList.remove("running", "finished");
+});
+
+
+
+
+
+
+// E4
+taskList.addEventListener("click", (event) => {
+  if (!event.target.matches(".btn-delete")) {
+    return;
+  }
+
+  const task = event.target.closest(".task");
+  const taskIndex = Array.from(taskList.children).indexOf(task);
+
+  if (deletedTask !== null) {
+    deletedTask.element.remove();
+  }
+
+  if (undoTimeoutId !== null) {
+    clearTimeout(undoTimeoutId);
+  }
+
+  task.hidden = true;
+  deletedTask = { element: task, index: taskIndex };
+  toastText.textContent = "Task deleted";
+  toast.hidden = false;
+
+  undoTimeoutId = setTimeout(() => {
+    if (deletedTask !== null) {
+      deletedTask.element.remove();
+      deletedTask = null;
+    }
+    toast.hidden = true;
+    undoTimeoutId = null;
+  }, 5000);
+
+  updateSummary();
+});
+
+undo.addEventListener("click", () => {
+  if (deletedTask === null) {
+    return;
+  }
+
+  if (undoTimeoutId !== null) {
+    clearTimeout(undoTimeoutId);
+    undoTimeoutId = null;
+  }
+
+  deletedTask.element.hidden = false;
+  const children = Array.from(taskList.children);
+  if (deletedTask.index >= children.length) {
+    taskList.append(deletedTask.element);
+  } else {
+    taskList.insertBefore(deletedTask.element, children[deletedTask.index]);
+  }
+
+  deletedTask = null;
+  toast.hidden = true;
+  updateSummary();
+});
 
